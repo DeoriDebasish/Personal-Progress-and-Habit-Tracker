@@ -2,6 +2,8 @@
 
 A personal site for tracking habits, study, fitness, projects and books. Everything you finish folds into a paper plane, and your sky fills up over the day.
 
+**[Open the demo](https://deoridebasish.github.io/Personal-Progress-and-Habit-Tracker/)** and look around. Its progress is made up, and nothing you do there is saved.
+
 ![The Today page says 5 of 9 done and climbing, next to a card with the next task and a ring of paper planes](docs/today.jpg)
 
 It is made for one person. It runs on your own computer, or on the internet behind a password, so that you can also use it on your phone. The progress in the pictures is made up.
@@ -83,6 +85,7 @@ It is written in TypeScript with React and Vite. The parts on the pages come fro
 | `npm test` | Runs the tests |
 | `npm run typecheck` | Checks the types |
 | `npm run theme` | Rebuilds the theme after a change in `src/themes/tracker/trackerTheme.ts` |
+| `npm run demo:try` | Builds the demo and opens it on your computer |
 | `npm run online:try` | Runs the online version at http://localhost:5298, with a test database |
 | `npm run online:password -- http://localhost:5298 --local` | Opens the page for choosing the password of that test version |
 
@@ -96,8 +99,11 @@ To try things without touching your own progress, set `PROGRESS_DATA_DIR` to ano
 | `src/countdown` | The Pomodoro countdown |
 | `src/data` | What is tracked, and how it is saved and counted |
 | `src/online` | The password, and working without a connection |
+| `src/demo` | The made-up progress of the demo |
 | `server` | Saves your progress in a file on your computer |
 | `worker` | The program and the database at Cloudflare |
+
+The demo is on GitHub Pages. After every push, [demo.yml](.github/workflows/demo.yml) builds and publishes it.
 
 ## Credits
 

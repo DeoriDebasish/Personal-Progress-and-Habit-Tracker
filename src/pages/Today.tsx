@@ -24,16 +24,20 @@ import {doneCount, isPlanned, shelfOf, streak, tasksToday} from '../data/insight
 import {headline, inOneLine, todos, weekInParts} from '../data/plan';
 import {change, useData} from '../data/store';
 import {useToday} from '../data/useToday';
+import {DONE_AT_START} from '../demo/progress';
 import {BookDialog} from '../dialogs/BookDialog';
 import {CourseDialog, ProjectDialog} from '../dialogs/ChecklistDialogs';
 import {WorkoutDialog} from '../dialogs/FitnessDialogs';
 import {HabitDialog} from '../dialogs/HabitDialog';
+import {isDemo} from '../isDemo';
 import {useCirclingPlanes} from '../sky/PaperPlanes';
 import {Hero} from '../sky/Sky';
 
 const TASKS_SHOWN = 5;
 /** A finger that moves up scrolls the page, so there the cards go to the side. */
 const HOW_TO = window.matchMedia('(pointer: coarse)').matches ? 'done? swipe it to the right' : 'done? throw it up in the air';
+/** What somebody else did already. */
+const doneBefore = isDemo ? DONE_AT_START : 0;
 
 /** False until the first page is there. */
 let hasOpened = false;
@@ -67,9 +71,9 @@ export function Today() {
     starter('books', 'Books', 'The book you are reading', 'Note the page you reach each day.', 'Add a book', book.open),
   ];
 
-  // Every finished card shows the next fact.
+  // Every card you finish shows the next fact. Before the first one it says how.
   const facts = notes(data, today);
-  const hint = day.done ? facts[day.done % Math.max(1, facts.length)] : cards.length ? HOW_TO : undefined;
+  const hint = day.done > doneBefore ? facts[day.done % Math.max(1, facts.length)] : cards.length ? HOW_TO : undefined;
 
   return (
     <>

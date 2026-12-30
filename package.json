@@ -10,6 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "theme": "astryx theme build src/themes/tracker/trackerTheme.ts",
+    "demo:build": "tsc --noEmit && vite build --mode demo",
+    "demo:try": "npm run demo:build && vite preview --mode demo --open",
     "online:build": "tsc --noEmit && vite build --mode online",
     "online:try": "npm run online:build && wrangler d1 migrations apply progress-tracker --local && wrangler dev --port 5298",
     "online:publish": "npm run online:build && wrangler d1 migrations apply progress-tracker --remote && wrangler deploy",

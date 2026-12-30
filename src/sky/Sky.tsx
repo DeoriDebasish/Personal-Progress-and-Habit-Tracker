@@ -52,7 +52,7 @@ function Clouds({clouds}: {clouds: Cloud[]}) {
   return clouds.map(({photo, style, lag, pace, look, isFlipped}) => (
     <div key={photo} className="cloud" data-look={look} style={{...style, '--lag': `${lag}px`} as CSSProperties}>
       <div className="cloud-drift" style={{animationDuration: `${pace}s`}}>
-        <img src={`/sky/${photo}.webp`} alt="" draggable={false} style={isFlipped ? {scale: '-1 1'} : undefined} />
+        <img src={`${import.meta.env.BASE_URL}sky/${photo}.webp`} alt="" draggable={false} style={isFlipped ? {scale: '-1 1'} : undefined} />
       </div>
     </div>
   ));

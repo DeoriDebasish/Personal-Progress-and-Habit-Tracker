@@ -8,6 +8,8 @@ import {Giant} from './components/Giant';
 import {Nav} from './components/Nav';
 import {useTimeLeft} from './countdown/countdown';
 import {store, useProgress} from './data/store';
+import {DemoFoot} from './demo/DemoFoot';
+import {isDemo} from './isDemo';
 import {isOnline} from './isOnline';
 import {Door} from './online/Door';
 import {Foot} from './online/Foot';
@@ -75,6 +77,7 @@ export function App() {
           <Nav page={page} />
           {status === 'ready' && <Page key={page} />}
           {status === 'ready' && isOnline && <Foot />}
+          {status === 'ready' && isDemo && <DemoFoot />}
           {isCutOff && (
             <div className="cut-off">
               <Banner

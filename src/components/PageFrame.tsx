@@ -7,6 +7,7 @@ import type {ChangeEvent, ReactNode} from 'react';
 import {areaStyle} from '../areas';
 import {formatDay} from '../data/days';
 import {useToday} from '../data/useToday';
+import {isDemo} from '../isDemo';
 import {sendOff} from '../sky/PaperPlanes';
 import {Hero} from '../sky/Sky';
 import {type PageName, pageLabels} from '../usePage';
@@ -25,6 +26,7 @@ export function DateLabel() {
     <p className="mono hero-label">
       <span className="hero-dot" />
       {formatDay(today, 'weekday')} — {formatDay(today, 'date')}
+      {isDemo && ' — Demo'}
     </p>
   );
 }

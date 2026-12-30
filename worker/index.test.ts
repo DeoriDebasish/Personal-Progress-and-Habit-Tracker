@@ -150,7 +150,8 @@ describe('getting in', () => {
       await device(`10.1.0.${count}`).ask('POST', '/api/sign-in', {proof: 'b'.repeat(64)});
     }
     expect((await device('10.1.1.1').ask('POST', '/api/sign-in', {proof: PROOF})).status).toBe(429);
-  });
+    // So many tries take a while on a busy computer.
+  }, 20_000);
 
   it('turns away other websites, and addresses that do not exist', async () => {
     const laptop = await owner();

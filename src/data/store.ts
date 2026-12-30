@@ -1,4 +1,6 @@
 import {useSyncExternalStore} from 'react';
+import {forgetful} from '../demo/file';
+import {isDemo} from '../isDemo';
 import {isOnline} from '../isOnline';
 import {type Change, fromCall, newId} from './changes';
 import {type Keep, onThisDevice} from './keep';
@@ -233,7 +235,7 @@ const overHttp: DataFile = {
   },
 };
 
-export const store = createStore(overHttp, {keep: isOnline ? onThisDevice : undefined});
+export const store = createStore(isDemo ? forgetful() : overHttp, {keep: isOnline ? onThisDevice : undefined});
 
 /** Everything the app shows. */
 export const useProgress = (): Snapshot => useSyncExternalStore(store.subscribe, store.getSnapshot);
