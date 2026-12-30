@@ -1,0 +1,16 @@
+{
+  "name": "Progress Tracker",
+  "short_name": "Progress",
+  "description": "Your habits, study, fitness, projects and books",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff9f1",
+  "theme_color": "#2b78c4",
+  "icons": [
+    {"src": "/icons/192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

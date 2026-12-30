@@ -1,0 +1,1925 @@
+/*
+ * The sky, the giant letters, the paper, and everything that moves. The parts
+ * from Astryx get their look from the theme, in src/themes/tracker.
+ *
+ * Layers from back to front: sky and clouds, headline and cards, the paper
+ * planes, the clouds in front, the menu.
+ */
+
+:root {
+  --ink: #0b1220;
+  --paper: #fff9f1;
+  --gutter: clamp(1.25rem, 8.2vw, 9rem);
+  --display: 'Bricolage Grotesque Variable', 'Space Grotesk Variable', system-ui, sans-serif;
+  --hand: 'Caveat Variable', 'Segoe Print', cursive;
+  --soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --sweep: cubic-bezier(0.76, 0, 0.18, 1);
+}
+:root[data-night] {
+  --paper: #0b1733;
+}
+body {
+  background: var(--paper);
+}
+
+.mono {
+  margin: 0;
+  font: 500 0.75rem / 1.5 var(--font-family-code);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.light {
+  font-weight: 400;
+}
+/* Where the keyboard is. The parts from Astryx bring their own ring. */
+:is(.nav a, .nav-here, .flight-months button):focus-visible {
+  outline: 2px solid;
+  outline-offset: -3px;
+}
+
+/* The sky */
+
+.hero {
+  --on-sky: var(--ink);
+  position: relative;
+  overflow: clip;
+  color: var(--on-sky);
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+}
+.hero[data-deep] {
+  --on-sky: #ffffff;
+}
+[data-night] .hero {
+  --on-sky: #f7f1e6;
+  background: linear-gradient(var(--sky-night), #11234d 55%, var(--paper));
+}
+.hero p {
+  color: inherit;
+}
+.sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sky-front {
+  z-index: 6;
+}
+.sky-glow {
+  position: absolute;
+  inset-block-start: 4%;
+  inset-inline-end: 2%;
+  inline-size: min(48rem, 90vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff6e452, #fff6e41f 55%, transparent);
+}
+[data-night] .sky-glow {
+  background: radial-gradient(closest-side, #dfe8ff33, #dfe8ff12 55%, transparent);
+}
+.sky-melt {
+  position: absolute;
+  inset: auto 0 -1px;
+  block-size: clamp(5rem, 11vw, 11rem);
+  background: linear-gradient(transparent, var(--paper) 92%);
+}
+
+.sky-stars {
+  display: none;
+  position: absolute;
+  inset: 0 0 25%;
+  background:
+    radial-gradient(circle at 12% 18%, #ffffffe6 0 1px, transparent 1.8px) 0 0 / 310px 270px,
+    radial-gradient(circle at 72% 64%, #ffffff99 0 0.8px, transparent 1.6px) 0 0 / 190px 170px,
+    radial-gradient(circle at 42% 82%, #ffda3fcc 0 1px, transparent 2px) 0 0 / 530px 430px;
+  mask: linear-gradient(#000, transparent);
+}
+[data-night] .sky-stars {
+  display: block;
+  animation: twinkle 5s ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.55;
+  }
+}
+
+.cloud {
+  position: absolute;
+}
+/* The photos end below their clouds, so far ones fade out before that. */
+.cloud[data-look='far'] {
+  opacity: 0.52;
+  mask:
+    linear-gradient(#000 62%, transparent 96%) intersect,
+    linear-gradient(90deg, transparent, #000 14% 86%, transparent);
+}
+.cloud[data-look='soft'] {
+  opacity: 0.7;
+}
+.cloud-drift {
+  animation: drift 60s ease-in-out infinite alternate;
+}
+.cloud img {
+  display: block;
+  inline-size: 100%;
+  filter: url('#clouds-by-day');
+}
+.cloud[data-look='soft'] img {
+  filter: url('#clouds-by-day') blur(9px);
+}
+[data-night] .cloud img {
+  filter: url('#clouds-by-night');
+}
+[data-night] .cloud[data-look='soft'] img {
+  filter: url('#clouds-by-night') blur(9px);
+}
+@keyframes drift {
+  from {
+    transform: translateX(-1.6vw);
+  }
+  to {
+    transform: translateX(1.6vw);
+  }
+}
+
+.paper-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.paper-sky[hidden] {
+  display: none;
+}
+
+/* The headline and what stands beside it */
+
+.hero-body {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  align-items: center;
+  gap: 2rem 4vw;
+  padding-inline: var(--gutter);
+}
+.hero-today .hero-body {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-block-size: max(34rem + 21vw, 100svh);
+  padding-block: 6.5rem clamp(6rem, 13vw, 14rem);
+}
+.hero-page .hero-body {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-block-size: max(27rem + 21vw, 80svh);
+  padding-block: 7rem clamp(8rem, 15vw, 16rem);
+}
+.hero-text {
+  justify-self: start;
+  max-inline-size: 100%;
+}
+.hero-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+.hero-dot,
+.nav-dot {
+  flex: none;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: 50%;
+  background: #ffda3f;
+  box-shadow: 0 0 0 0.25rem #ffda3f40;
+}
+/* The second button is made for the blue sky. On the bright ones it is a shade of them. */
+:root:not([data-night]) .hero:not([data-deep]) {
+  --glass: #0b12201a;
+  --glass-hover: #0b122033;
+}
+.hero:not([data-deep]) .hero-dot {
+  background: var(--on-sky);
+  box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--on-sky) 22%, transparent);
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-start: clamp(1.5rem, 4.5svh, 2.75rem);
+}
+.hero-help {
+  max-inline-size: 34rem;
+  margin-block: 2rem 0;
+  font-size: 1.125rem;
+}
+.hero-spine {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(var(--gutter) / 2);
+  translate: -50% -50%;
+  rotate: -90deg;
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+.giant {
+  --size: clamp(3.1rem, min(1.2rem + 7.9vw, 16.6svh), 10rem);
+  margin: 1.1rem 0 0;
+  font: 800 var(--size) / 0.95 var(--display);
+  letter-spacing: -0.035em;
+  color: inherit;
+}
+.giant-line {
+  --rest: 800;
+  --reached: 420;
+  display: block;
+  animation: rise 0.9s var(--soft) backwards;
+}
+.giant-line:nth-child(even) {
+  --rest: 380;
+  --reached: 800;
+}
+.giant[data-title] .giant-line:nth-child(2) {
+  max-inline-size: 16em;
+  margin-block-start: 0.12em;
+  font-size: clamp(1.75rem, 1rem + 2.6vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.giant-word {
+  display: inline-block;
+  margin-inline-end: 0.22em;
+  white-space: nowrap;
+}
+.giant-word[data-small] {
+  --rest: 380;
+  --reached: 800;
+}
+.letter,
+.digit {
+  display: inline-block;
+  font-weight: calc(var(--rest) + (var(--reached) - var(--rest)) * var(--near, 0));
+  transition: font-weight 0.35s var(--soft);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 0.45em;
+    rotate: 2deg;
+  }
+}
+.digit {
+  position: relative;
+  /* Room for the parts of a digit that stand out on every side of its place. */
+  padding: 0.12em 0.07em;
+  margin: -0.12em -0.07em;
+  overflow: clip;
+}
+.digit-width {
+  visibility: hidden;
+}
+.digit-wheel {
+  position: absolute;
+  inset: 0.12em 0.07em auto;
+  text-align: center;
+  transition: translate 0.8s var(--soft);
+}
+.digit-wheel > span {
+  display: block;
+}
+
+/* Drawn as far as the day is, and dotted from there on. */
+.day-line {
+  /* From 0 to where the plane still fits on the line. */
+  --way: calc(var(--done) / var(--all) * (100% - 1.75rem));
+  position: relative;
+  block-size: 1.375rem;
+  margin-block-start: 1.25rem;
+  border-inline: 2px solid;
+  background: radial-gradient(circle, currentColor 1px, transparent 1.4px) 0 50% / 8px 8px repeat-x;
+}
+.day-line::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 1.5px) 0;
+  background: currentColor;
+  clip-path: inset(0 calc(100% - var(--way) - 0.5rem) 0 0);
+  transition: clip-path 0.9s var(--soft);
+}
+/* As wide as the line and cut to a plane at its start, so moving it by a share of itself is enough. */
+.day-line::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 0.6875rem) 0;
+  background: currentColor;
+  clip-path: polygon(1.75rem 50%, 0 8%, 0.4375rem 50%, 0 92%);
+  translate: var(--way);
+  transition: translate 0.9s var(--soft);
+}
+
+@media (width > 84rem) {
+  /* Leaves room for the note beside it. */
+  .day-line {
+    max-inline-size: 35vw;
+  }
+}
+
+/* The stack of cards */
+
+.hero-side {
+  position: relative;
+  justify-self: center;
+}
+.deck {
+  position: relative;
+  inline-size: min(20.5rem, 84vw);
+  block-size: clamp(21rem, 53svh, 27rem);
+  perspective: 1300px;
+}
+.sheet {
+  --lean-x: 0deg;
+  --lean-y: 0deg;
+  position: absolute;
+  inset: 0;
+  z-index: calc(9 - var(--place));
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  overflow: clip;
+  border-radius: 1.125rem;
+  background: var(--area);
+  color: var(--ink);
+  color-scheme: light;
+  box-shadow: 0 30px 50px -22px #0b224080, 0 2px 8px #0b224026;
+  transform: translate(var(--x, 0), var(--y, 0)) rotate(calc(var(--tilt) + var(--turn, 0deg))) rotateX(var(--lean-x)) rotateY(var(--lean-y));
+  transition: transform 0.6s var(--soft), box-shadow 0.3s;
+  animation: deal 0.8s var(--soft) backwards;
+}
+.sheet[data-place='0'] {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.sheet[data-held] {
+  cursor: grabbing;
+  transition: none;
+  box-shadow: 0 50px 70px -24px #0b224099;
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    translate: 30vw 12vh;
+    rotate: 24deg;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+.sheet-folds {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+  stroke: var(--ink);
+  stroke-dasharray: 5 6;
+  opacity: 0.13;
+}
+.sheet-number {
+  position: absolute;
+  inset-block-start: 0.6rem;
+  inset-inline-end: 1.25rem;
+  font: 800 6.25rem / 1 var(--display);
+  letter-spacing: -0.05em;
+  opacity: 0.13;
+}
+.sheet > .mono {
+  position: relative;
+}
+/* Shows up under a finger that swipes, at the end that stays in sight, and says what letting go will do. */
+.sheet > .sheet-swipe {
+  position: absolute;
+  inset: 1.125rem 1.125rem auto;
+  display: flex;
+  justify-content: space-between;
+}
+.sheet-swipe > span {
+  padding: 0.375rem 0.75rem;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--area);
+  opacity: var(--swipe, 0);
+}
+.sheet-swipe > [data-side='left'] {
+  opacity: calc(var(--swipe, 0) * -1);
+}
+.sheet-text {
+  position: relative;
+  margin-block-start: auto;
+}
+.sheet-text h2 {
+  margin: 0;
+  font: 800 2.75rem / 0.98 var(--display);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.sheet-text h2[data-length='medium'] {
+  font-size: 2.125rem;
+}
+.sheet-text h2[data-length='long'] {
+  font-size: 1.625rem;
+  line-height: 1.05;
+}
+.sheet-text p {
+  margin: 0.75rem 0 0;
+  font-weight: 500;
+}
+.sheet-actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 1.25rem;
+  color: var(--ink);
+}
+.sheet-actions > * {
+  padding-inline: 1.25rem;
+}
+.sheet-actions > :first-child {
+  flex: 1 1 auto;
+}
+/* The buttons on a colored card are always ink. */
+.sheet,
+.tile {
+  --solid: #0b1220;
+  --solid-hover: #25304a;
+  --on-solid: #f7f1e6;
+  --color-text-primary: #0b1220;
+  --color-border-emphasized: #0b122066;
+}
+.deck-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: 0.5rem;
+  padding: 2rem;
+  border: 2px dashed color-mix(in srgb, currentColor 55%, transparent);
+  border-radius: 1.125rem;
+  text-align: center;
+  rotate: -2deg;
+}
+.deck-empty p {
+  margin: 0;
+  font: 600 1.75rem / 1.1 var(--hand);
+}
+
+.note {
+  display: flex;
+  align-items: start;
+  gap: 0.5rem;
+  max-inline-size: 18rem;
+  margin: 1.1rem 0 0 1rem;
+  font: 600 1.625rem / 1.05 var(--hand);
+  rotate: -3deg;
+}
+.note[data-arrow='right'] {
+  flex-direction: row-reverse;
+  align-items: end;
+}
+/* Outside the ring the planes fly on. Its arrow reaches across to the cards. */
+.hero-side .note {
+  position: absolute;
+  inset-block-end: 2.5rem;
+  inset-inline-end: calc(100% + 1rem);
+  inline-size: 19rem;
+  max-inline-size: none;
+  margin: 0;
+  text-align: end;
+}
+.note > span {
+  padding-block-start: 0.5rem;
+  text-wrap: balance;
+  animation: write 0.9s 0.2s steps(24) backwards;
+}
+.note svg {
+  flex: none;
+  block-size: 2.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.note path {
+  stroke-dasharray: 1;
+  animation: draw 0.6s 0.9s var(--soft) backwards;
+}
+.note path + path {
+  animation-delay: 1.35s;
+  animation-duration: 0.3s;
+}
+@keyframes write {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% -5% -20% 0);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* The countdown, and the sheet that folds beside it */
+
+/* All of it fits in the window, so there is nothing to scroll. */
+.hero-pomodoro {
+  --clock: clamp(6rem, min(18vw, 40svh), 21rem);
+  /* In a low window, what the words leave. */
+  --below: clamp(4rem, min(11vw, 57svh - 14.75rem), 12rem);
+}
+.hero-pomodoro .hero-body {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-block-size: 100svh;
+  padding-block: 6.5rem var(--below);
+}
+.hero-pomodoro .sky-melt {
+  block-size: var(--below);
+}
+/* While you work, only the time goes on. */
+.hero-resting :is(.cloud-drift, .sky-stars) {
+  animation-play-state: paused;
+}
+.hero-pomodoro .astryx-segmented-control {
+  background: color-mix(in srgb, var(--on-sky) 12%, transparent);
+}
+.hero-pomodoro .astryx-segmented-control-item {
+  --color-text-secondary: var(--on-sky);
+}
+/* As wide as four digits, whatever stands over it. */
+.hero-pomodoro .day-line {
+  inline-size: calc(var(--clock) * 2.56);
+  max-inline-size: none;
+}
+/* Two lines as tall as the clock, so nothing moves when the time is up. */
+.hero-pomodoro .giant {
+  --size: calc(var(--clock) / 2);
+}
+.giant.clock {
+  --size: var(--clock);
+  display: flex;
+  inline-size: fit-content;
+  /* The first digit starts right over the line. */
+  margin-inline-start: -0.035em;
+  animation: rise 0.9s 0.12s var(--soft) backwards;
+}
+.clock > span {
+  display: flex;
+}
+.clock-minutes {
+  --rest: 800;
+  --reached: 420;
+}
+.clock-seconds {
+  margin-inline-start: 0.02em;
+  --rest: 380;
+  --reached: 800;
+}
+/* All digits get the same room, so nothing moves when one changes. */
+.clock-digit {
+  position: relative;
+  inline-size: 0.575em;
+  text-align: center;
+  clip-path: inset(0 -0.1em);
+}
+/* Only a slim 1 in the minutes would leave a hole for too long. */
+.clock-minutes .clock-digit {
+  transition: inline-size 0.5s var(--soft), font-weight 0.35s var(--soft);
+}
+.clock-minutes [data-digit='1'] {
+  inline-size: 0.36em;
+}
+.clock-digit > span {
+  display: block;
+}
+.clock-digit > [data-last] {
+  animation: tick 0.5s var(--soft);
+}
+.clock-digit > [data-last]::after {
+  content: attr(data-last);
+  position: absolute;
+  inset: 100% 0 auto;
+}
+@keyframes tick {
+  from {
+    translate: 0 -100%;
+  }
+}
+.folding {
+  inline-size: min(25rem, 29vw);
+  block-size: clamp(18rem, 58svh, 31rem);
+}
+@media (width <= 84rem) {
+  /* There is no room for it beside the buttons. */
+  .hero-pomodoro .note {
+    display: none;
+  }
+}
+@media (width > 84rem) {
+  /* This side is as tall as the words, however tall the sheet is. So the note ends up beside the buttons. */
+  .hero-pomodoro .hero-body {
+    align-content: center;
+  }
+  .hero-pomodoro .hero-side {
+    display: grid;
+    align-items: center;
+    align-self: stretch;
+  }
+  .folding {
+    margin-block: -50svh;
+  }
+  .hero-pomodoro .note {
+    inset-block-end: 0;
+  }
+}
+
+/* The lock on the version that is online */
+
+.door {
+  inline-size: min(24rem, 86vw);
+  padding: 1.75rem;
+  border-radius: 1.125rem;
+  background: var(--color-background-popover);
+  color: var(--color-text-primary);
+  box-shadow: 0 30px 50px -22px #0b224080, 0 2px 8px #0b224026;
+  animation: deal 0.8s 0.25s var(--soft) backwards;
+}
+.door h2 {
+  margin-block-end: 1.25rem;
+  font-size: 2rem;
+}
+.door form > :last-child {
+  display: block;
+  margin-block-start: 1.25rem;
+}
+
+/* The end of a page, in the version that is online */
+
+.foot {
+  position: relative;
+  z-index: 1;
+  padding: 0 var(--gutter) 2rem;
+  background: var(--paper);
+}
+@media (pointer: coarse) {
+  /* This is the phone. */
+  .foot-phone {
+    display: none;
+  }
+}
+.phone-steps {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+  padding-block-end: 0.5rem;
+}
+.phone-steps ol {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+.phone-steps li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  counter-increment: step;
+}
+.phone-steps li::before {
+  content: counter(step);
+  grid-row: span 2;
+  font: 800 1.625rem / 1 var(--display);
+}
+.phone-steps li > * {
+  grid-column: 2;
+  overflow-wrap: anywhere;
+}
+.qr {
+  inline-size: 100%;
+  border-radius: 0.875rem;
+  background: #ffffff;
+  fill: var(--ink);
+}
+@media (max-width: 40rem) {
+  .phone-steps {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .qr {
+    max-inline-size: 15rem;
+  }
+}
+
+/* The numbers on the other pages */
+
+.fact-cards {
+  position: relative;
+  display: grid;
+  inline-size: min(25rem, 86vw);
+  margin-inline-end: 2vw;
+}
+.fact-card {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  inline-size: 74%;
+  min-block-size: 11.5rem;
+  padding: 1.5rem 1.625rem;
+  border-radius: 1.125rem;
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 0 30px 50px -22px #0b224066;
+  rotate: -5deg;
+  animation: float 7s ease-in-out infinite alternate, deal 0.9s 0.3s var(--soft) backwards;
+  transition: rotate 0.5s var(--soft), scale 0.5s var(--soft);
+}
+.fact-card + .fact-card {
+  justify-self: end;
+  z-index: 1;
+  margin-block-start: -1rem;
+  background: var(--ink);
+  color: #f7f1e6;
+  rotate: 4deg;
+  animation-delay: -3s, 0.42s;
+}
+.fact-card:hover {
+  rotate: 0deg;
+  scale: 1.04;
+}
+.fact-card strong {
+  font: 800 clamp(3.25rem, 2rem + 3vw, 5.25rem) / 0.9 var(--display);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.fact-card span {
+  font-weight: 500;
+  text-wrap: balance;
+}
+@keyframes float {
+  to {
+    transform: translateY(-12px);
+  }
+}
+
+/* Your days as one flight */
+
+.hero-progress .hero-body {
+  grid-template: auto 1fr / minmax(0, 1fr);
+  align-items: start;
+  gap: 0;
+  min-block-size: 100svh;
+  padding-block: 7rem clamp(9rem, 16vw, 18rem);
+}
+.flight {
+  --needle: 66%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  margin-inline: calc(var(--gutter) * -1);
+}
+.flight-card {
+  position: absolute;
+  inset-block-start: 7rem;
+  inset-inline-start: calc(var(--needle) - 9rem);
+  display: grid;
+  gap: 0.625rem;
+  inline-size: 18rem;
+  min-block-size: 11.5rem;
+  align-content: start;
+  padding: 1.375rem 1.5rem;
+  border-radius: 1.125rem;
+  background: #ffffff;
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: 0 30px 50px -22px #0b224080;
+}
+.flight-card p {
+  margin: 0;
+}
+.flight-total {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+}
+.flight-total strong {
+  font: 800 4.75rem / 1.15 var(--display);
+  margin-block: -0.12em;
+  letter-spacing: -0.05em;
+}
+.flight-perfect {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline-start: 0.25rem;
+}
+.flight-sky {
+  position: relative;
+  margin-block-start: clamp(1rem, 6svh, 5rem);
+}
+.flight-strip {
+  mask: linear-gradient(90deg, transparent, #000 7% 90%, transparent);
+  overflow: auto hidden;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+}
+.flight-strip:active {
+  cursor: grabbing;
+}
+.flight-strip:focus-visible {
+  outline: 2px solid;
+  outline-offset: -4px;
+  border-radius: 1rem;
+}
+/* The first day and the last one can both be at the plane. */
+.flight-track {
+  box-sizing: content-box;
+  inline-size: max-content;
+  padding-inline: var(--needle) calc(100% - var(--needle));
+}
+.flight-track svg {
+  display: block;
+  overflow: visible;
+  max-inline-size: none;
+  fill: none;
+  stroke: currentColor;
+}
+.flight-track path {
+  stroke-linecap: round;
+}
+.flight-ahead,
+.flight-next {
+  stroke-width: 3;
+  stroke-dasharray: 0.1 9;
+  opacity: 0.6;
+}
+.flight-behind {
+  stroke-width: 2.5;
+}
+.flight-track line {
+  opacity: 0.6;
+}
+.flight-track circle {
+  fill: currentColor;
+  stroke: none;
+}
+.flight-track [data-perfect] {
+  fill: #ffda3f;
+}
+.flight-date {
+  fill: currentColor;
+  stroke: none;
+  font: 500 0.75rem var(--font-family-code);
+  text-anchor: middle;
+}
+.flight-tomorrow {
+  fill: currentColor;
+  stroke: none;
+  font: 600 1.75rem var(--hand);
+}
+.flight-needle {
+  position: absolute;
+  inset-block: -4rem 2.25rem;
+  inset-inline-start: var(--needle);
+  border-inline-start: 1.5px dashed;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.flight-plane {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: var(--needle);
+  translate: 0 var(--y, 0);
+  pointer-events: none;
+}
+.flight-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  min-block-size: 4rem;
+  padding-inline: var(--gutter);
+  margin-block-start: 0.75rem;
+}
+.flight-foot .note {
+  margin: 0;
+}
+.flight-months {
+  display: flex;
+  flex: none;
+  padding: 0.3125rem;
+  border-radius: 99px;
+  background: #1a4f8a66;
+  box-shadow: inset 0 0 0 1px #ffffff59;
+}
+[data-night] .flight-months {
+  background: #0d1c4099;
+}
+.flight-months button {
+  padding: 0.625rem 0.875rem;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.3s, color 0.3s;
+}
+.flight-months button:hover {
+  background: #ffffff29;
+}
+.flight-months [aria-pressed='true'] {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+/* The menu */
+
+.nav {
+  --nav-ink: var(--ink);
+  --nav-paper: #fffdfafa;
+  --nav-line: #0b12201a;
+  position: fixed;
+  inset: 1.125rem 1.125rem auto;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.nav > * {
+  pointer-events: auto;
+}
+.nav[data-over-sky] {
+  --nav-ink: #ffffff;
+  --nav-paper: #1a4f8a66;
+  --nav-line: #ffffff59;
+}
+[data-night] .nav {
+  --nav-ink: #f7f1e6;
+  --nav-paper: #0d1c40f5;
+  --nav-line: #f7f1e62e;
+}
+.nav-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 8px 20px -8px #0b224066;
+  transition: rotate 0.5s var(--soft);
+}
+.nav-mark:hover {
+  rotate: -14deg;
+}
+.nav-mark svg {
+  inline-size: 1.625rem;
+  fill: #2b6cb0;
+}
+.nav-mark path:nth-child(2) {
+  fill: #9fd3fa;
+}
+.nav-mark path:nth-child(3) {
+  fill: #5da3e3;
+}
+.nav-pill {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  inline-size: fit-content;
+  max-inline-size: calc(100vw - 1.5rem);
+  margin-inline: auto;
+  padding: 0.3125rem;
+  border-radius: 99px;
+  background: var(--nav-paper);
+  color: var(--nav-ink);
+  box-shadow: inset 0 0 0 1px var(--nav-line), 0 14px 34px -14px #0b224059;
+  backdrop-filter: blur(14px) saturate(1.3);
+  transition: background-color 0.4s, color 0.4s;
+}
+.nav-links,
+.nav-here {
+  display: grid;
+  grid-template-columns: 1fr;
+  transition: grid-template-columns 0.55s var(--soft), opacity 0.3s;
+}
+.nav-links ul {
+  display: flex;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 0.5rem 0 0.25rem;
+  overflow: clip;
+  list-style: none;
+}
+.nav-links a {
+  display: block;
+  padding: 0.75rem 0.8125rem;
+  border-radius: 99px;
+  color: inherit;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.nav-links a[aria-current] {
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+.nav-aside {
+  margin-inline-start: 0.5rem;
+  font: 500 0.75rem var(--font-family-code);
+}
+.nav-here {
+  grid-template-columns: 0fr;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: inherit;
+  /* Folded away, so the keyboard skips it. */
+  visibility: hidden;
+  opacity: 0;
+  cursor: pointer;
+}
+.nav-here-inner {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  overflow: clip;
+  white-space: nowrap;
+}
+.nav-dot {
+  margin-inline: 1.125rem 0.75rem;
+}
+.nav-place {
+  white-space: pre;
+}
+.nav-name {
+  margin-inline-end: 1rem;
+}
+.nav[data-compact] :is(.nav-links) {
+  grid-template-columns: 0fr;
+  opacity: 0;
+}
+.nav[data-compact] .nav-here {
+  grid-template-columns: 1fr;
+  padding-block: 0.75rem;
+  visibility: visible;
+  opacity: 1;
+}
+@media (width > 60rem) {
+  .nav[data-compact]:is([data-open], :has(.nav-pill:hover, .nav-links :focus-visible)) .nav-links {
+    grid-template-columns: 1fr;
+    opacity: 1;
+  }
+  .nav[data-compact]:is([data-open], :has(.nav-pill:hover, .nav-links :focus-visible)) .nav-here {
+    grid-template-columns: 0fr;
+    padding-block: 0;
+    opacity: 0;
+  }
+}
+.nav-progress {
+  position: absolute;
+  inset: auto 1.5rem 0;
+  block-size: 2px;
+  border-radius: 2px;
+  background: #2b6cb0;
+  opacity: 0;
+  transform-origin: 0 50%;
+  transition: opacity 0.4s;
+}
+[data-night] .nav-progress {
+  background: #71b7f4;
+}
+
+.roll {
+  display: inline-block;
+  overflow: clip;
+  white-space: pre;
+}
+.roll > span {
+  position: relative;
+  display: inline-block;
+  transition: translate 0.45s var(--soft);
+  transition-delay: calc(var(--index) * 18ms);
+}
+.roll > span::after {
+  content: attr(data-letter);
+  position: absolute;
+  inset: 0;
+  translate: 0 100%;
+}
+:is(a, button):is(:hover, :focus-visible) > .roll > span {
+  translate: 0 -100%;
+}
+
+/* Stays in sight at the lower edge for as long as nothing can be saved. */
+.cut-off {
+  position: fixed;
+  inset-block-end: calc(1rem + env(safe-area-inset-bottom));
+  inset-inline-start: 50%;
+  z-index: 20;
+  inline-size: min(40rem, 100vw - 2rem);
+  overflow: clip;
+  translate: -50% 0;
+  border-radius: 1.125rem;
+  background: var(--color-background-popover);
+  box-shadow: 0 0 0 1px var(--color-border), 0 24px 50px -16px #0b224099;
+  animation: rise 0.6s var(--soft) backwards;
+}
+
+/* The paper under the sky */
+
+.page-body {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: clamp(4rem, 8vw, 7rem);
+  padding: clamp(2rem, 4vw, 3.5rem) var(--gutter) clamp(5rem, 10vw, 9rem);
+  background: var(--paper);
+}
+.page-body > * {
+  min-inline-size: 0;
+}
+
+.chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+  gap: 1.5rem clamp(2rem, 6vw, 6rem);
+  align-items: start;
+}
+.chapter-title {
+  position: sticky;
+  inset-block-start: 7rem;
+}
+.chapter-title .mono {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-block-end: 0.875rem;
+}
+.chapter-dot {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  border-radius: 50%;
+  background: var(--area);
+}
+.chapter-title h2 {
+  font-size: clamp(2.5rem, 1.6rem + 2.6vw, 4rem);
+}
+
+.rows > *,
+.nothing,
+.reading > * {
+  padding-block: 0.25rem;
+  border-block-start: 1px solid var(--color-border);
+}
+/* Rows go from edge to edge. The color and the line say what is done, so there is no gray field behind it. */
+.rows .astryx-item {
+  min-block-size: 4rem;
+  padding-inline: 0;
+  border-radius: 0;
+  background: none;
+}
+.page-body :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+.page-body :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+.nothing {
+  min-block-size: 5.5rem;
+}
+.reading > * {
+  padding-block: 1.5rem;
+}
+.row-title,
+.cell-title,
+.day-number {
+  font: 600 clamp(1.25rem, 1rem + 0.7vw, 1.625rem) / 1.25 var(--display);
+  letter-spacing: -0.02em;
+}
+.cell-title {
+  font-size: 1.25rem;
+}
+/* A marker line that is drawn through whatever is done. It follows the words onto a second line. */
+.struck {
+  --marker: linear-gradient(var(--area), var(--area));
+  background: var(--marker) 0 58% / 0 0.2em no-repeat;
+  box-decoration-break: clone;
+  transition: background-size 0.55s var(--soft), color 0.4s;
+}
+.struck[data-done] {
+  background-size: 100% 0.2em;
+  color: var(--color-text-secondary);
+}
+.mono[data-late] {
+  color: var(--color-text-error);
+}
+
+/* The week of habits */
+.day-number {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 50%;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+}
+.day-number[data-now] {
+  background: var(--area);
+  color: var(--ink);
+}
+
+/* Courses and projects, as one long list */
+.folder {
+  --name: clamp(1.625rem, 1.2rem + 1.3vw, 2.5rem);
+  padding-block: 1.25rem;
+  border-block-start: 1px solid var(--color-border-emphasized);
+}
+.folder h3 {
+  font-size: var(--name);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.folder .astryx-collapsible-trigger {
+  align-items: start;
+}
+/* The arrow and the menu button are on one line with the name, however large it is. */
+.folder .astryx-collapsible-trigger > :first-child:not(:only-child) {
+  margin-block-start: calc(var(--name) * 0.525 - 0.0875rem);
+}
+.folder > .astryx-button {
+  margin-block-start: calc(var(--name) * 0.525 - 0.875rem);
+}
+.folder-body {
+  padding-block: 1rem 1.5rem;
+  padding-inline-start: 1.75rem;
+}
+.ticks {
+  display: flex;
+  align-items: end;
+  block-size: 1.5rem;
+  color: var(--color-text-primary);
+}
+.ticks > span {
+  flex: 0 1 0.5rem;
+  block-size: 0.625rem;
+  background: linear-gradient(90deg, color-mix(in srgb, currentColor 42%, transparent) 1px, transparent 0) no-repeat;
+  transition: block-size 0.5s var(--soft);
+}
+.ticks > [data-done] {
+  block-size: 1.5rem;
+  background: linear-gradient(90deg, currentColor 2.5px, transparent 0) no-repeat;
+}
+
+.share {
+  padding-block: 1.25rem;
+  border-block-start: 1px solid var(--color-border);
+}
+
+/* A flat field of color with one graph on it. The figure is the headline, so the title stays small. */
+.tile h2 {
+  font: 600 1.125rem / 1.3 var(--font-family-body);
+  letter-spacing: 0;
+}
+.readout {
+  box-shadow: 0 14px 30px -12px #0b122073;
+}
+
+.day-dots {
+  display: block;
+  max-inline-size: none;
+  touch-action: pan-y;
+  fill: var(--color-text-primary);
+  font: 500 1rem var(--font-family-body);
+}
+.day-dots:focus-visible {
+  outline-offset: 0.5rem;
+  border-radius: 0.5rem;
+}
+.day-dot {
+  transition: r 0.5s var(--soft);
+}
+.day-dot[data-ahead] {
+  opacity: 0.28;
+}
+.day-dots-week {
+  fill: var(--color-text-secondary);
+  font: 500 0.75rem var(--font-family-code);
+}
+.day-dots-today {
+  fill: var(--color-neutral);
+}
+.day-dots-active {
+  fill: none;
+  stroke: var(--color-text-primary);
+  stroke-width: 2;
+}
+
+/* Four numbers on cards that tip up as you reach them */
+.sums {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  perspective: 1400px;
+}
+.sum {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  gap: 0.875rem;
+  min-block-size: 18rem;
+  padding: 1.5rem;
+  overflow: clip;
+  border-radius: 1.25rem;
+  background: var(--color-background-card);
+  box-shadow: 0 24px 44px -28px var(--color-shadow), inset 0 0 0 1px var(--color-border);
+  font-weight: 500;
+  transform-origin: 50% 100%;
+}
+.sum strong {
+  font: 800 clamp(3.5rem, 2.2rem + 3vw, 5.5rem) / 0.85 var(--display);
+  letter-spacing: -0.05em;
+}
+/* Two lines for every label, so the numbers stand on one line. */
+.sum > :last-child {
+  min-block-size: 3rem;
+}
+.sum-place {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 1.25rem;
+  font: 800 6.5rem / 1 var(--display);
+  letter-spacing: -0.05em;
+  opacity: 0.07;
+}
+
+.statement {
+  max-inline-size: 22em;
+  margin: 0;
+  font: 700 clamp(2rem, 1.2rem + 3vw, 4rem) / 1.08 var(--display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2rem;
+  margin: clamp(3rem, 6vw, 5rem) 0 0;
+  padding-block-start: 1.75rem;
+  border-block-start: 1px solid var(--color-border-emphasized);
+}
+.figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: start;
+  gap: 0.75rem;
+}
+.figures dt {
+  max-inline-size: 11rem;
+  color: var(--color-text-secondary);
+}
+.figures dd {
+  margin: 0;
+  font: 800 clamp(2.75rem, 2rem + 2vw, 4rem) / 0.9 var(--display);
+  letter-spacing: -0.04em;
+}
+
+/* The tape measure */
+
+.ruler {
+  position: relative;
+  block-size: 3.75rem;
+  margin-block-start: 0.75rem;
+  overflow: clip;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  mask: linear-gradient(90deg, transparent, #000 18% 82%, transparent);
+}
+.ruler:focus-visible {
+  outline: 2px solid;
+  outline-offset: 2px;
+  mask: none;
+}
+.ruler-tape {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, currentColor 2px, transparent 0) calc(50% + var(--at) + var(--pitch) * 5 - 1px) 100% / calc(var(--pitch) * 10) 1.5rem repeat-x,
+    linear-gradient(90deg, color-mix(in srgb, currentColor 55%, transparent) 1px, transparent 0) calc(50% + var(--at) + var(--pitch) / 2 - 0.5px) 100% / var(--pitch) 0.875rem repeat-x;
+}
+.ruler-label {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 0;
+  font: 500 0.75rem / 1 var(--font-family-code);
+}
+.ruler-needle {
+  position: absolute;
+  inset-inline-start: calc(50% - 1.5px);
+  inset-block: 1.375rem 0;
+  inline-size: 3px;
+  border-radius: 3px;
+  background: currentColor;
+}
+.ruler-needle::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -0.25rem;
+  inset-inline-start: -3.5px;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Dialogs: a sheet of paper with its head in the color of the area */
+
+.paper-dialog .astryx-layout-header {
+  background: var(--area);
+  color: var(--ink);
+  color-scheme: light;
+  --color-text-primary: var(--ink);
+  --color-icon-primary: var(--ink);
+  --color-icon-secondary: var(--ink);
+}
+.paper-dialog .astryx-layout-header > div {
+  padding: 1.125rem 1.125rem 1.25rem 1.75rem;
+}
+.paper-dialog .astryx-dialog-header {
+  align-items: start;
+  min-block-size: 6.75rem;
+}
+.paper-dialog .astryx-dialog-header-title-block {
+  align-self: end;
+}
+.paper-dialog h2 {
+  font-size: 2.75rem;
+  line-height: 0.95;
+}
+.paper-dialog .astryx-layout-content {
+  padding: 1.5rem 1.75rem;
+}
+.paper-dialog .astryx-layout-footer > div {
+  padding: 0 1.75rem 1.75rem;
+}
+
+/* What a phone shows while the page loads, the same as when it opens an app */
+.splash {
+  position: fixed;
+  inset: 0;
+  display: none;
+  inline-size: 5.5rem;
+  margin: auto;
+}
+@media (pointer: coarse) {
+  .splash {
+    display: block;
+  }
+}
+
+/* The opening: a plane draws a loop, and the page opens from corner to corner. */
+
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: #fff9f1;
+  clip-path: polygon(0 0, 200% 0, 0 200%);
+}
+[data-night] .opening {
+  background: #0b1733;
+}
+.opening svg {
+  inline-size: min(40rem, 84vw);
+  overflow: visible;
+}
+.opening-trail,
+.opening-reveal {
+  fill: none;
+  stroke-linecap: round;
+}
+.opening-trail {
+  stroke: #2b6cb0;
+  stroke-width: 4;
+  stroke-dasharray: 0.1 13;
+}
+.opening-reveal {
+  stroke: #ffffff;
+  stroke-width: 20;
+  stroke-dasharray: 1;
+  animation: draw 1.45s cubic-bezier(0.5, 0.1, 0.3, 1) both;
+}
+.opening-plane {
+  fill: #2b6cb0;
+  animation: fly 1.45s cubic-bezier(0.5, 0.1, 0.3, 1) both;
+}
+.opening-plane path:nth-child(2) {
+  fill: #71b7f4;
+}
+.opening-plane path:nth-child(3) {
+  fill: #1f3b6d;
+}
+@keyframes fly {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+.opening[data-leaving] {
+  animation: open 0.9s var(--sweep) forwards;
+}
+@keyframes open {
+  from {
+    clip-path: polygon(0 0, 200% 0, 0 200%);
+  }
+  to {
+    clip-path: polygon(0 0, 0% 0, 0 0%);
+  }
+}
+
+/* From page to page, and from day to night */
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.75s;
+  animation-timing-function: var(--sweep);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  animation-name: step-aside;
+}
+::view-transition-new(root) {
+  animation-name: sweep-in;
+}
+[data-turn='back']::view-transition-old(root) {
+  animation-name: step-aside-back;
+}
+[data-turn='back']::view-transition-new(root) {
+  animation-name: sweep-in-back;
+}
+@keyframes sweep-in {
+  from {
+    clip-path: ellipse(90% 160% at 190% 50%);
+  }
+  to {
+    clip-path: ellipse(190% 260% at 100% 50%);
+  }
+}
+@keyframes sweep-in-back {
+  from {
+    clip-path: ellipse(90% 160% at -90% 50%);
+  }
+  to {
+    clip-path: ellipse(190% 260% at 0% 50%);
+  }
+}
+@keyframes step-aside {
+  to {
+    transform: translateX(-14%);
+  }
+}
+@keyframes step-aside-back {
+  to {
+    transform: translateX(14%);
+  }
+}
+[data-turn='sky']::view-transition-old(root) {
+  animation-name: stay;
+}
+[data-turn='sky']::view-transition-new(root) {
+  animation-name: nightfall;
+}
+@keyframes stay {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes nightfall {
+  from {
+    clip-path: circle(0 at calc(100% - 2.5rem) 2.5rem);
+  }
+  to {
+    clip-path: circle(150vmax at calc(100% - 2.5rem) 2.5rem);
+  }
+}
+.nav {
+  view-transition-name: menu;
+}
+::view-transition-group(menu) {
+  z-index: 5;
+}
+
+/* What follows the scroll. Browsers without this show the page as it is. */
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cloud {
+      animation: lag linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+    @keyframes lag {
+      to {
+        translate: 0 var(--lag);
+      }
+    }
+    .hero-text {
+      animation: sink linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
+    @keyframes sink {
+      to {
+        translate: 0 6rem;
+        opacity: 0.2;
+      }
+    }
+    .nav-progress {
+      animation: fill linear both;
+      animation-timeline: scroll(root);
+    }
+    .nav[data-compact] .nav-progress {
+      opacity: 1;
+    }
+    @keyframes fill {
+      from {
+        scale: 0 1;
+      }
+    }
+    .statement {
+      view-timeline: --statement;
+    }
+    .statement > span {
+      animation: ink-in linear both;
+      animation-timeline: --statement;
+      animation-range: cover calc(14% + var(--share) * 32%) cover calc(20% + var(--share) * 32%);
+    }
+    @keyframes ink-in {
+      from {
+        opacity: 0.22;
+      }
+    }
+    .chapter-body > *,
+    .page-section,
+    .figures > div {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    .sum {
+      animation: tip-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 34%;
+    }
+    @keyframes tip-up {
+      from {
+        opacity: 0;
+        transform: translateY(5rem) rotateX(-64deg);
+      }
+    }
+    @keyframes arrive {
+      from {
+        opacity: 0;
+        translate: 0 3rem;
+      }
+    }
+  }
+}
+
+/* Less room */
+
+@media (60rem < width <= 84rem) {
+  .hero-side .note {
+    display: none;
+  }
+}
+@media (max-width: 68rem) {
+  .hero-spine {
+    display: none;
+  }
+  .sums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 60rem) {
+  /* The menu shows where you are, and opens as a sheet of large names. */
+  .nav {
+    inset-inline: 1rem;
+  }
+  .nav .nav-here {
+    grid-template-columns: 1fr;
+    padding-block: 0.75rem;
+    visibility: visible;
+    opacity: 1;
+  }
+  .nav-place {
+    display: none;
+  }
+  .nav .nav-links {
+    position: absolute;
+    inset: calc(100% + 0.625rem) 50% auto auto;
+    grid-template-columns: 1fr;
+    inline-size: calc(100vw - 2rem);
+    translate: 50% -0.75rem;
+    visibility: hidden;
+    border-radius: 1.75rem;
+    background: var(--color-background-popover);
+    color: var(--color-text-primary);
+    box-shadow: 0 30px 60px -20px #0b224099;
+    opacity: 0;
+    transition: opacity 0.3s, translate 0.45s var(--soft), visibility 0.3s;
+  }
+  .nav[data-open] .nav-links {
+    translate: 50% 0;
+    visibility: visible;
+    opacity: 1;
+  }
+  .nav-links ul {
+    display: grid;
+    padding: 0.75rem;
+  }
+  .nav-links a {
+    padding: 0.5rem 1rem;
+    font: 700 1.875rem / 1.2 var(--display);
+    letter-spacing: -0.03em;
+  }
+  .hero-today .hero-body,
+  .hero-page .hero-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block-start: 7rem;
+  }
+  .hero-today .hero-body {
+    gap: 5rem;
+    padding-block-end: 13rem;
+  }
+  .hero-side .note {
+    position: static;
+    justify-content: center;
+    inline-size: auto;
+    margin: 4rem 0 0;
+  }
+  .giant {
+    --size: clamp(3.1rem, 1rem + 11vw, 7rem);
+  }
+  .fact-cards {
+    justify-self: center;
+    margin-block-start: 1rem;
+  }
+  .hero-progress .hero-body {
+    gap: 2rem;
+    padding-block-end: 12rem;
+  }
+  .flight {
+    --needle: 58%;
+  }
+  .flight-card {
+    position: static;
+    margin-inline: var(--gutter);
+  }
+  .flight-needle {
+    inset-block-start: 0;
+  }
+  .chapter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chapter-title {
+    position: static;
+  }
+  .flight-months button:nth-last-child(n + 6) {
+    display: none;
+  }
+}
+@media (max-width: 60rem) and (max-height: 34rem) {
+  /* A phone on its side has no room for all pages in one column. */
+  .nav-links ul {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(4, auto);
+  }
+}
+@media (width < 40rem), (width <= 60rem) and (aspect-ratio < 6/5) {
+  /* The sheet lies under the words, and gets the room they leave. */
+  .hero-pomodoro {
+    --clock: clamp(5.5rem, min(31vw, 26svh), 15rem);
+    --below: 4.5rem;
+  }
+  .hero-pomodoro .hero-body {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .hero-pomodoro .hero-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-self: stretch;
+  }
+  .folding {
+    flex: 1;
+    inline-size: min(24rem, 72vw);
+    min-block-size: 8rem;
+    max-block-size: min(34svh, 26rem);
+  }
+  .hero-pomodoro .note {
+    display: flex;
+    margin: 0.5rem 0 0;
+  }
+  .hero-pomodoro .note svg {
+    display: none;
+  }
+}
+@media (width < 40rem) {
+  .hero-pomodoro .note {
+    display: none;
+  }
+}
+/* A phone on its side, or any other low window */
+@media (width >= 40rem) and (height <= 34rem) {
+  .hero-pomodoro {
+    --clock: clamp(4.5rem, min(18vw, 30svh, 100svh - 17.25rem), 15rem);
+    --below: 3rem;
+  }
+  .hero-pomodoro .hero-body {
+    padding-block-start: 4.75rem;
+  }
+  .hero-pomodoro .hero-actions {
+    margin-block-start: 1.25rem;
+  }
+  .folding {
+    inline-size: 26vw;
+    block-size: 62svh;
+  }
+}
+@media (max-width: 40rem) {
+  /* Words lie over the far clouds here. */
+  .cloud[data-look='far'] {
+    opacity: 0.3;
+  }
+  /* The cards come up sooner. The menu above has the same button. */
+  .hero-today .hero-body {
+    padding-block-start: 6.25rem;
+  }
+  .hero-today .hero-actions > :first-child:not(:only-child) {
+    display: none;
+  }
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sums {
+    gap: 0.75rem;
+  }
+  .sum {
+    min-block-size: 12rem;
+    padding: 1.125rem;
+  }
+  .sum strong {
+    font-size: 2.75rem;
+  }
+  .sum-place {
+    font-size: 4rem;
+  }
+}
+
+/* Less movement, for people who asked their computer for it */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

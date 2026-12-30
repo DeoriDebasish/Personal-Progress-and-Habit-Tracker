@@ -1,0 +1,16 @@
+node_modules
+dist
+dist-online
+.wrangler
+*.log
+.DS_Store
+
+# Notes and settings for Claude.
+/CLAUDE.md
+/.claude
+
+# What you track. Personal, so it stays out of git.
+/data
+
+# Where your tracker is on the internet, and the key this computer has to it.
+/online.json
